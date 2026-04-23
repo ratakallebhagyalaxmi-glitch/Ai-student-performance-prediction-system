@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher — EduPredict AI</title>
+<link rel="stylesheet" href="../css/aurora.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<canvas id="aurora-canvas"></canvas>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-brand-icon">🌌</div>
+      <div class="sb-brand-text">EduPredict<span>AI</span></div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-avatar av-sky" id="sbAvatar">T</div>
+      <div>
+        <div class="sb-username" id="sbName">Teacher</div>
+        <div class="sb-role">Teacher</div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section-label">Overview</div>
+      <div class="nav-link active" data-section="dashboard" onclick="showSection('dashboard')"><span class="nav-icon">🏠</span> Dashboard</div>
+      <div class="nav-link" data-section="announcements" onclick="showSection('announcements')"><span class="nav-icon">📢</span> Announcements</div>
+      <div class="sb-section-label">Tests</div>
+      <div class="nav-link" data-section="create-test" onclick="showSection('create-test')"><span class="nav-icon">➕</span> Create Test</div>
+      <div class="nav-link" data-section="manage-tests" onclick="showSection('manage-tests')"><span class="nav-icon">📝</span> Manage Tests</div>
+      <div class="sb-section-label">Students</div>
+      <div class="nav-link" data-section="homework-review" onclick="showSection('homework-review')">
+        <span class="nav-icon">📁</span> Review HW
+        <span class="nav-badge hidden" id="hwBadge">0</span>
+      </div>
+      <div class="nav-link" data-section="student-monitor" onclick="showSection('student-monitor')"><span class="nav-icon">👥</span> Monitor</div>
+      <div class="nav-link" data-section="predictions" onclick="showSection('predictions')"><span class="nav-icon">🤖</span> AI Predictions</div>
+    </nav>
+    <div class="sb-footer">
+      <button class="btn-logout" onclick="logout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-sub" id="topbarSub">Teacher overview</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-teal btn-sm" onclick="showSection('create-test')">➕ New Test</button>
+        <button class="icon-btn" id="notifBtn" onclick="toggleNotif()">🔔<span class="badge-dot" id="notifDot" style="display:none"></span></button>
+      </div>
+    </div>
+
+    <div class="notif-panel" id="notifPanel">
+      <div class="notif-head"><span class="notif-head-title">Notifications</span></div>
+      <div class="notif-list" id="notifList"></div>
+    </div>
+
+    <div class="page">
+
+      <!-- DASHBOARD -->
+      <div class="section active" id="sec-dashboard">
+        <div class="stats-row" id="teacherStats"></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-head"><div class="card-title">📊 Class Performance by Subject</div></div>
+            <div class="chart-wrap" style="height:240px"><canvas id="chartClassPerf"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">🎯 Risk Distribution</div></div>
+            <div class="chart-wrap" style="height:240px"><canvas id="chartRisk"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">🔴 Students Needing Attention</div></div>
+          <div id="atRiskList"></div>
+        </div>
+      </div>
+
+      <!-- ANNOUNCEMENTS -->
+      <div class="section" id="sec-announcements">
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-head">
+            <div class="card-title">📢 Post Announcement</div>
+          </div>
+          <form onsubmit="postAnnouncement(event)" style="display:grid;gap:14px">
+            <div class="form-grid">
+              <div><label class="f-label">Title</label><input class="f-input" id="annTitle" required placeholder="Announcement title"></div>
+              <div>
+                <label class="f-label">Priority</label>
+                <select class="f-select" id="annPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+              </div>
+              <div class="full"><label class="f-label">Message</label><textarea class="f-textarea" id="annBody" required placeholder="Write your announcement..."></textarea></div>
+            </div>
+            <button type="submit" class="btn btn-teal" style="width:200px">📢 Post</button>
+          </form>
+        </div>
+        <div id="teacherAnnList"></div>
+      </div>
+
+      <!-- CREATE TEST -->
+      <div class="section" id="sec-create-test">
+        <div class="card">
+          <div class="card-head"><div class="card-title">➕ Create New Test</div></div>
+          <form onsubmit="createTest(event)">
+            <div class="form-grid" style="margin-bottom:20px">
+              <div><label class="f-label">Test Title</label><input class="f-input" id="testTitle" required placeholder="e.g., Chapter 4 Assessment"></div>
+              <div>
+                <label class="f-label">Subject</label>
+                <select class="f-select" id="testSubject" required>
+                  <option value="">— Select —</option>
+                  <option>Mathematics</option><option>Physics</option><option>Chemistry</option>
+                  <option>Biology</option><option>English</option><option>History</option><option>Computer Science</option>
+                </select>
+              </div>
+              <div><label class="f-label">Duration (minutes)</label><input type="number" class="f-input" id="testDuration" value="30" min="5" max="180" required></div>
+              <div><label class="f-label">Assigned Class</label><input class="f-input" id="testClass" placeholder="e.g., 10, All"></div>
+              <div class="full"><label class="f-label">Description</label><textarea class="f-textarea" id="testDesc" style="min-height:60px" placeholder="Brief description..."></textarea></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <div class="card-title">Questions</div>
+              <button type="button" class="btn btn-ghost" onclick="addQuestion()">➕ Add Question</button>
+            </div>
+            <div id="qBuilder"></div>
+            <div style="display:flex;gap:12px;margin-top:20px">
+              <button type="submit" class="btn btn-teal btn-lg">🚀 Publish Test</button>
+              <button type="button" class="btn btn-ghost btn-lg" onclick="clearTestForm()">🗑 Clear All</button>
+            </div>
+            <div id="createTestMsg" style="margin-top:12px"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- MANAGE TESTS -->
+      <div class="section" id="sec-manage-tests">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📝 Published Tests</div>
+            <div class="search-bar" style="width:240px">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search tests..." oninput="filterMgTests(this.value)">
+            </div>
+          </div>
+          <div id="mgTestList"></div>
+        </div>
+      </div>
+
+      <!-- HOMEWORK REVIEW -->
+      <div class="section" id="sec-homework-review">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📁 Homework Submissions</div>
+            <select class="f-select" style="width:180px" onchange="filterHwStatus(this.value)">
+              <option value="">All</option><option value="submitted">Pending Grade</option><option value="graded">Graded</option>
+            </select>
+          </div>
+          <div id="hwReviewList"></div>
+        </div>
+      </div>
+
+      <!-- STUDENT MONITOR -->
+      <div class="section" id="sec-student-monitor">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">👥 All Students</div>
+            <div class="search-bar" style="width:240px">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search..." oninput="filterStudentMonitor(this.value)" id="stuSearch">
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Student</th><th>ID</th><th>Class</th><th>Tests</th><th>Avg Score</th><th>Attendance</th><th>Risk</th><th>Actions</th></tr></thead>
+              <tbody id="stuMonitorBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI PREDICTIONS -->
+      <div class="section" id="sec-predictions">
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">🤖 AI Risk Predictions</div><div class="card-sub">Machine learning performance forecast for all students</div></div>
+            <button class="btn btn-teal btn-sm" onclick="loadPredictions()">🔄 Refresh</button>
+          </div>
+          <div id="predTable"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Grade Modal -->
+<div class="modal-bg" id="gradeModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">📝 Grade Assignment</div>
+      <button class="btn-x" onclick="closeModal('gradeModal')">✕</button>
+    </div>
+    <div id="gradeDetails" style="background:var(--glass);border-radius:var(--r-md);padding:14px;margin-bottom:18px;font-size:13px;color:var(--text-2)"></div>
+    <div style="display:grid;gap:14px">
+      <div class="form-grid">
+        <div><label class="f-label">Marks Obtained</label><input type="number" class="f-input" id="gradeMarks" min="0" placeholder="0" required></div>
+        <div><label class="f-label">Max Marks</label><input type="number" class="f-input" id="gradeMax" value="10" min="1"></div>
+      </div>
+      <div><label class="f-label">Feedback</label><textarea class="f-textarea" id="gradeFeedback" placeholder="Write feedback..."></textarea></div>
+      <button class="btn btn-teal" onclick="submitGrade()" style="padding:12px">✅ Submit Grade</button>
+    </div>
+  </div>
+</div>
+
+<!-- Student Detail Modal -->
+<div class="modal-bg" id="stuModal">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <div class="modal-title" id="stuModalTitle">Student Details</div>
+      <button class="btn-x" onclick="closeModal('stuModal')">✕</button>
+    </div>
+    <div id="stuModalBody"></div>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+<script src="../js/app.js"></script>
+<script src="../js/teacher.js"></script>
+</body>
+</html>
